@@ -1,3 +1,4 @@
+[README-2.md](https://github.com/user-attachments/files/36600564/README-2.md)
 # 🛢️ Global Refinery Intelligence
 
 **Live dashboard tracking global oil refinery capacity, closures, war damage, and the fuel supply chain.**
@@ -22,7 +23,7 @@
 
 ## Key facts (May 2026)
 
-- **9.69 mb/d** of global refinery capacity closed 2019–2026 (~10% of working capacity)
+- **130** operable US refineries on Jan 1, 2026 (EIA), two fewer than 2025; Valero Benicia stopped fuel production Apr 30, 2026
 - **3.52 mb/d** war-damaged across Gulf and Russia (as of May 7, 2026)
 - **21 days** US jet fuel supply — lowest since 1963
 - **17%** of California refining capacity lost: Phillips 66 LA (closed Q4 2025) + Valero Benicia (idled Apr 2026)
