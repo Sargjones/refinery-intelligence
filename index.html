@@ -359,17 +359,17 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
       </div>
       <div class="stat-grid">
         <div class="stat-card">
-          <div class="stat-val" style="color:var(--red)">9.69M</div>
-          <div class="stat-label">b/d capacity lost 2019–2026</div>
+          <div class="stat-val" style="color:var(--red)">50%+</div>
+          <div class="stat-label">Russian refining capacity offline (IEA, Nov 30, 2026)</div>
         </div>
         <div class="stat-card">
           <div class="stat-val" style="color:var(--amber)">3.52M</div>
-          <div class="stat-label">b/d war-damaged (May 2026)</div>
+          <div class="stat-label">b/d Gulf refining shut at peak (May 7, 2026, IIR)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">132</div>
-          <div class="stat-label">US refineries operating</div>
-          <div class="stat-delta delta-bad">↓7 since 2019</div>
+          <div class="stat-val">130</div>
+          <div class="stat-label">US operable refineries (EIA, Jan 1, 2026)</div>
+          <div class="stat-delta delta-bad">↓2 vs 2025; Benicia stopped since</div>
         </div>
         <div class="stat-card">
           <div class="stat-val">17%</div>
@@ -394,8 +394,8 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
         </div>
         <div class="timeline-item">
           <div class="timeline-dot" style="background:var(--orange)"></div>
-          <div class="timeline-date">Mar–Apr, 2026</div>
-          <div class="timeline-event"><strong>Valero Benicia idles.</strong> Phased shutdown complete. CA loses 17% refining capacity.</div>
+          <div class="timeline-date">Apr 30, 2026</div>
+          <div class="timeline-event"><strong>Valero Benicia stops fuel production.</strong> With Phillips 66 LA, California has lost 17% of its refining capacity.</div>
         </div>
         <div class="timeline-item">
           <div class="timeline-dot" style="background:var(--red)"></div>
@@ -408,9 +408,29 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
           <div class="timeline-event"><strong>3.52 mb/d offline.</strong> IIR: Gulf refinery damage deepens global crunch. Ras Tanura partially back.</div>
         </div>
         <div class="timeline-item">
-          <div class="timeline-dot" style="background:var(--blue)"></div>
-          <div class="timeline-date">May 24, 2026</div>
-          <div class="timeline-event"><strong>Last board review.</strong> North American airline route cuts emerging. CA pump prices ~$4.80/gal. Events after this date are not yet reflected.</div>
+          <div class="timeline-dot" style="background:var(--green)"></div>
+          <div class="timeline-date">Jul–Aug, 2026</div>
+          <div class="timeline-event"><strong>Ruwais back to full capacity.</strong> ADNOC restores its 922 kb/d complex; Kuwait's Al-Zour also raising output.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--green)"></div>
+          <div class="timeline-date">Aug 28, 2026</div>
+          <div class="timeline-event"><strong>Shipping lanes cleared of mines.</strong> CENTCOM says Hormuz's international lanes are clear; traffic stays far below pre-war levels.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--red)"></div>
+          <div class="timeline-date">Nov 2026</div>
+          <div class="timeline-event"><strong>Ras Tanura hit again.</strong> Houthis claim strike on Saudi Arabia's largest refinery; terminal loadings suspended.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--red)"></div>
+          <div class="timeline-date">Nov 30, 2026</div>
+          <div class="timeline-event"><strong>Russia: half of refining offline.</strong> IEA estimates over 50% of Russian crude distillation capacity down after drone strikes.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--amber)"></div>
+          <div class="timeline-date">Dec 11, 2026</div>
+          <div class="timeline-event"><strong>Hormuz still constrained.</strong> UKMTO: commercial traffic about 80% below pre-war levels; tanker attacks continue.</div>
         </div>
       </div>
     </div>
@@ -509,10 +529,22 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
   </div>
 </div>
 
-<div id="panel-data" style="display:none; padding:24px;">
-  <div style="font-size:18px; font-weight:600; margin-bottom:16px;">Live Data — Coming Soon</div>
-  <p style="color:var(--text2); font-size:13px; line-height:1.6;">This panel will pull from <code style="font-family:var(--mono); background:var(--bg2); padding:2px 6px; border-radius:4px;">csi_data_latest.json</code> hosted on CSI-Global GitHub repo, plus EIA Weekly Petroleum Status Report (Wednesdays) and crack spread data.</p>
+<div id="panel-data" style="display:none; padding:24px; max-width:1100px;">
+  <div style="font-size:18px; font-weight:600; margin-bottom:6px;">Live Data — U.S. refining, weekly</div>
+  <p id="eia-meta" style="color:var(--text2); font-size:12px; line-height:1.6; margin-bottom:18px;">Loading the latest EIA Weekly Petroleum Status Report…</p>
+  <div id="eia-grid" class="eia-grid"></div>
+  <p style="color:var(--text3); font-size:10px; font-family:var(--mono); margin-top:16px;">Source: <a href="https://www.eia.gov/petroleum/supply/weekly/" style="color:var(--text2)">U.S. Energy Information Administration, Weekly Petroleum Status Report</a>. Updated every Thursday. Brent crude and chokepoint signals come from CSI Global.</p>
 </div>
+<style>
+.eia-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.eia-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.eia-group{font-size:10px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.eia-label{font-size:12px;color:var(--text2);margin:4px 0 8px;min-height:2.6em}
+.eia-val{font-size:22px;font-weight:600;font-family:var(--mono)}
+.eia-unit{font-size:11px;color:var(--text2);margin-left:4px}
+.eia-chg{font-size:11px;font-family:var(--mono);margin-top:4px}
+.eia-spark{display:block;width:100%;height:34px;margin-top:8px}
+</style>
 
 <div class="footer-bar">
   <span>Global Refinery Intelligence · criticalto.ca · Data: EIA, IIR, Argus Media, IEA, CSI-Global</span>
@@ -521,24 +553,24 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 
 <script>
 const REFINERIES = [
-  { name:"Ras Tanura", country:"Saudi Arabia", lat:26.7, lon:50.15, cap:550, status:"damaged", note:"Saudi Aramco's largest; partially restarted May 2026" },
-  { name:"Ruwais Refinery", country:"UAE", lat:24.1, lon:52.7, cap:817, status:"damaged", note:"ADNOC; reduced operations due to Hormuz closure" },
-  { name:"Al-Zour", country:"Kuwait", lat:28.55, lon:48.35, cap:615, status:"damaged", note:"Kuwait's largest; lowered processing rates since March 2026" },
-  { name:"Mina Al-Ahmadi", country:"Kuwait", lat:29.07, lon:48.14, cap:466, status:"damaged", note:"Hit by drones; reduced capacity" },
-  { name:"Mina Abdullah", country:"Kuwait", lat:28.93, lon:48.18, cap:270, status:"damaged", note:"Hit by drones; reduced capacity" },
-  { name:"Abadan", country:"Iran", lat:30.35, lon:48.3, cap:400, status:"damaged", note:"Iranian refinery; operational status uncertain" },
-  { name:"Dangote Refinery", country:"Nigeria", lat:6.43, lon:3.4, cap:650, status:"operating", note:"New mega-refinery; stepped up jet exports to Europe Apr 2026" },
-  { name:"Port Harcourt", country:"Nigeria", lat:4.77, lon:7.0, cap:210, status:"closed", note:"NNPC; inactive as of April 2026 after repeated shutdowns" },
+  { name:"Ras Tanura", country:"Saudi Arabia", lat:26.7, lon:50.15, cap:550, status:"damaged", note:"Shut after Mar 2 drone strike, restarted; Houthi strike late Nov 2026 suspended terminal loadings" },
+  { name:"Ruwais Refinery", country:"UAE", lat:24.1, lon:52.7, cap:922, status:"operating", note:"ADNOC; shut Mar 10 after drone strike; back to full capacity by Aug 2026" },
+  { name:"Al-Zour", country:"Kuwait", lat:28.55, lon:48.35, cap:615, status:"operating", note:"Kuwait's largest; ran ~50% in March, partial outage Jul 18 (power cut); ramping up" },
+  { name:"Mina Al-Ahmadi", country:"Kuwait", lat:29.07, lon:48.14, cap:346, status:"damaged", note:"Struck Mar 2, Mar 19–20 and Apr 3, 2026; current run rate unconfirmed" },
+  { name:"Mina Abdullah", country:"Kuwait", lat:28.93, lon:48.18, cap:454, status:"damaged", note:"Struck Mar 19; fully offline end of March, restart targeted Jun 30, 2026; current status unconfirmed" },
+  { name:"Abadan", country:"Iran", lat:30.35, lon:48.3, cap:400, status:"damaged", note:"Iran's largest refinery; struck repeatedly in 2026, incl. July; run rate unverified (Iranian sources only)" },
+  { name:"Dangote Refinery", country:"Nigeria", lat:6.43, lon:3.4, cap:700, status:"operating", note:"Raised to 700 kb/d in June 2026; ran above capacity in November; expanding to 1.4 mb/d by 2028" },
+  { name:"Port Harcourt", country:"Nigeria", lat:4.77, lon:7.0, cap:210, status:"closed", note:"NNPC; shut since May 2025; restart MoU with Chinese firms May 2026, still not producing" },
 
-  { name:"ExxonMobil Baytown", country:"USA", lat:29.73, lon:-94.98, cap:560, status:"operating", note:"Largest US refinery; Gulf Coast PADD 3" },
-  { name:"Marathon Galveston Bay", country:"USA", lat:29.37, lon:-94.9, cap:586, status:"operating", note:"Texas City, TX; largest US capacity" },
-  { name:"Motiva Port Arthur", country:"USA", lat:29.9, lon:-93.9, cap:636, status:"operating", note:"Largest single US refinery; Saudi Aramco JV" },
+  { name:"ExxonMobil Baytown", country:"USA", lat:29.73, lon:-94.98, cap:560, status:"operating", note:"Gulf Coast PADD 3; one of the largest US refineries" },
+  { name:"Marathon Galveston Bay", country:"USA", lat:29.37, lon:-94.9, cap:586, status:"operating", note:"Texas City, TX; largest US refinery by stream-day capacity" },
+  { name:"Motiva Port Arthur", country:"USA", lat:29.9, lon:-93.9, cap:656, status:"operating", note:"Largest US refinery by calendar-day capacity (EIA, Jan 1, 2026); Saudi Aramco owned" },
   { name:"Valero Port Arthur", country:"USA", lat:29.88, lon:-93.92, cap:310, status:"operating", note:"Gulf Coast; running near capacity" },
   { name:"Phillips 66 Bayway", country:"USA", lat:40.63, lon:-74.23, cap:255, status:"operating", note:"Linden NJ; East Coast (PADD 1) hub" },
   { name:"Philadelphia Energy Solutions", country:"USA", lat:39.9, lon:-75.18, cap:335, status:"closed", note:"CLOSED 2019 — fire; major East Coast capacity loss" },
-  { name:"LyondellBasell Houston", country:"USA", lat:29.8, lon:-95.3, cap:264, status:"closed", note:"CLOSED Q1 2025 — poor margins" },
-  { name:"Phillips 66 LA", country:"USA", lat:33.78, lon:-118.26, cap:139, status:"closed", note:"CLOSED Q4 2025 — California regulatory pressure" },
-  { name:"Valero Benicia", country:"USA", lat:38.07, lon:-122.15, cap:145, status:"closed", note:"IDLED Apr 2026 — California regulations; fuel production ceased" },
+  { name:"LyondellBasell Houston", country:"USA", lat:29.8, lon:-95.3, cap:264, status:"closed", note:"CLOSED March 2025" },
+  { name:"Phillips 66 LA", country:"USA", lat:33.78, lon:-118.26, cap:139, status:"closed", note:"CLOSED October 2025" },
+  { name:"Valero Benicia", country:"USA", lat:38.07, lon:-122.15, cap:145, status:"closed", note:"Fuel production ceased Apr 30, 2026; units idled Feb–Apr" },
   { name:"Phillips 66 Rodeo", country:"USA", lat:37.99, lon:-122.4, cap:120, status:"converted", note:"CONVERTED to renewable diesel 2024; ~50 kb/d renewable, no crude" },
   { name:"Marathon Martinez", country:"USA", lat:38.02, lon:-122.13, cap:161, status:"converted", note:"CONVERTED to 48 kb/d renewable diesel 2023" },
   { name:"Chevron El Segundo", country:"USA", lat:33.91, lon:-118.41, cap:269, status:"operating", note:"Southern CA; running under pressure after nearby closures" },
@@ -551,17 +583,16 @@ const REFINERIES = [
   { name:"Valero Quebec City", country:"Canada", lat:46.82, lon:-71.25, cap:235, status:"operating", note:"Jean-Gaulin; supplies Quebec market" },
 
   { name:"Pernis (Shell)", country:"Netherlands", lat:51.88, lon:4.35, cap:400, status:"operating", note:"Europe's largest refinery; Rotterdam hub" },
-  { name:"Grangemouth (Petroineos)", country:"UK", lat:56.0, lon:-3.7, cap:210, status:"at-risk", note:"Only Scottish refinery; future uncertain 2026–27" },
-  { name:"Mossmorran (Shell)", country:"UK", lat:56.1, lon:-3.35, cap:100, status:"at-risk", note:"Shell cracker; planned phased closure 2026–2027" },
-  { name:"Gelsenkirchen (BP)", country:"Germany", lat:51.52, lon:7.1, cap:260, status:"operating", note:"BP reducing capacity; regulatory pressure" },
-  { name:"Livorno (Eni)", country:"Italy", lat:43.54, lon:10.3, cap:84, status:"closed", note:"Crude processing suspended; converting to logistics terminal" },
-  { name:"Rheinland (Shell)", country:"Germany", lat:50.87, lon:6.82, cap:338, status:"at-risk", note:"Shell exiting aromatics/olefins; crude refining continues for now" },
+  { name:"Grangemouth (Petroineos)", country:"UK", lat:56.0, lon:-3.7, cap:150, status:"closed", note:"Crude processing ended Apr 29, 2025; now a fuel import terminal" },
+  { name:"Gelsenkirchen (Klesch)", country:"Germany", lat:51.52, lon:7.1, cap:265, status:"operating", note:"Sold by BP to Klesch Group; deal closed Aug 2026" },
+  { name:"Livorno (Eni)", country:"Italy", lat:43.54, lon:10.3, cap:84, status:"closed", note:"Crude imports stopped Jan 2024; being converted to a biorefinery" },
+  { name:"Rheinland-Godorf (Shell)", country:"Germany", lat:50.87, lon:6.98, cap:187, status:"operating", note:"Godorf still runs crude; Wesseling's 147 kb/d crude unit shut Mar 2025" },
 
-  { name:"Reliance Jamnagar", country:"India", lat:22.47, lon:70.05, cap:1240, status:"operating", note:"World's largest refinery complex; critical Asia-Pacific hub" },
+  { name:"Reliance Jamnagar", country:"India", lat:22.47, lon:70.05, cap:1400, status:"operating", note:"World's largest refining complex; stopped Russian crude at its export refinery from late 2025" },
   { name:"Zhoushan (Zhejiang Rongsheng)", country:"China", lat:29.95, lon:121.95, cap:800, status:"operating", note:"One of China's newest mega-refineries" },
   { name:"Hengli Dalian", country:"China", lat:38.9, lon:121.65, cap:400, status:"operating", note:"Integrated refinery-petchem; 2019 startup" },
-  { name:"Topping Plant Vladivostok", country:"Russia", lat:43.1, lon:131.9, cap:80, status:"operating", note:"ROSNEFT" },
-  { name:"Ryazan (Rosneft)", country:"Russia", lat:54.6, lon:39.7, cap:175, status:"damaged", note:"Hit by Ukrainian drone Jan–May 2026; partial capacity" },
+  { name:"Komsomolsk (Rosneft)", country:"Russia", lat:50.55, lon:137.0, cap:160, status:"operating", note:"Main fuel supplier to Russia's Far East; fire Aug 11, 2026" },
+  { name:"Ryazan (Rosneft)", country:"Russia", lat:54.6, lon:39.7, cap:342, status:"damaged", note:"Rosneft's largest; halted after Nov 15 strike, two crude units hit again Dec 17, 2026" },
 ];
 
 const PROCESS_STEPS = [
@@ -587,8 +618,7 @@ document.getElementById('war-days').textContent = warDays;
 document.getElementById('war-day-header').textContent = warDays;
 
 // Refinery list, stats and timeline are maintained by hand. Say so honestly.
-const CONTENT_REVIEWED = 'May 24, 2026';
-document.getElementById('last-updated').textContent = 'Refinery data last reviewed: ' + CONTENT_REVIEWED;
+document.getElementById('last-updated').textContent = 'Refinery list reviewed Dec 19, 2026';
 
 // ── CLOSURE LIST ─────────────────────────────────────────────────────────────
 
@@ -805,8 +835,40 @@ async function loadCSIData() {
   }
 }
 
+loadEIA();   // first, so a map error can never block it
 initMap();
 loadCSIData();
+
+async function loadEIA() {
+  const meta = document.getElementById('eia-meta'), grid = document.getElementById('eia-grid');
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  try {
+    const r = await fetch('data/eia_weekly.json?t=' + Date.now());
+    if (!r.ok) throw new Error('not published yet');
+    const d = await r.json();
+    if (d.status === 'missing_api_key') { meta.textContent = 'Weekly EIA data is not connected yet (API key missing).'; return; }
+    const ok = d.series.filter(x => x.status === 'ok');
+    const latest = ok.map(x => x.period).sort().pop();
+    const fmtD = p => new Date(p + 'T12:00:00').toLocaleDateString('en-CA', {month:'long', day:'numeric', year:'numeric'});
+    meta.textContent = 'Week ending ' + (latest ? fmtD(latest) : '—') + ' · fetched ' + d.generated_utc.slice(0,10) +
+      (ok.length < d.series.length ? ' · ' + (d.series.length - ok.length) + ' series unavailable this week' : '');
+    grid.innerHTML = d.series.map(x => {
+      if (x.status !== 'ok') return `<div class="eia-card"><div class="eia-group">${esc(x.group)}</div><div class="eia-label">${esc(x.label)}</div><div class="eia-chg" style="color:var(--text3)">Unavailable this week</div></div>`;
+      const dec = x.unit === 'US$/gal' ? 3 : x.unit === '%' ? 1 : x.unit === 'kb/d' ? 0 : 1;
+      const up = x.change > 0, bad = x.up_is_bad ? up : false;
+      const col = x.change === 0 ? 'var(--text2)' : bad ? 'var(--red)' : 'var(--text2)';
+      const v = x.history.map(h => h.value), lo = Math.min(...v), hi = Math.max(...v), n = v.length - 1;
+      const pts = v.map((y, i) => `${(i / n * 100).toFixed(1)},${(30 - (hi === lo ? 15 : (y - lo) / (hi - lo) * 28) ).toFixed(1)}`).join(' ');
+      const yr = x.year_ago == null ? '' : ` · year ago ${x.year_ago.toFixed(dec)}`;
+      return `<div class="eia-card"><div class="eia-group">${esc(x.group)}</div><div class="eia-label">${esc(x.label)}</div>
+        <div><span class="eia-val">${x.value.toFixed(dec)}</span><span class="eia-unit">${esc(x.unit)}</span></div>
+        <div class="eia-chg" style="color:${col}">${up ? '▲' : x.change < 0 ? '▼' : '■'} ${Math.abs(x.change).toFixed(dec)} vs prior week${yr}</div>
+        <svg class="eia-spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-label="Last 26 weeks"><polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>`;
+    }).join('');
+  } catch (e) {
+    meta.textContent = 'Weekly EIA data has not been published to this site yet.';
+  }
+}
 </script>
 </body>
 </html>
