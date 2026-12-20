@@ -533,6 +533,11 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
   <div style="font-size:18px; font-weight:600; margin-bottom:6px;">Live Data — U.S. refining, weekly</div>
   <p id="eia-meta" style="color:var(--text2); font-size:12px; line-height:1.6; margin-bottom:18px;">Loading the latest EIA Weekly Petroleum Status Report…</p>
   <div id="eia-grid" class="eia-grid"></div>
+  <div id="sources" style="margin-top:28px">
+    <div style="font-size:15px; font-weight:600; margin-bottom:6px;">Refinery list: sources</div>
+    <p style="color:var(--text2); font-size:12px; line-height:1.6; margin-bottom:10px;">Every entry on the map, with the source for its status and capacity, the date that source describes, and how far it can be trusted. Claims from parties to a conflict are attributed, not stated as fact.</p>
+    <div style="overflow-x:auto"><table id="src-table" style="width:100%; border-collapse:collapse; font-size:12px;"></table></div>
+  </div>
   <p style="color:var(--text3); font-size:10px; font-family:var(--mono); margin-top:16px;">Source: <a href="https://www.eia.gov/petroleum/supply/weekly/" style="color:var(--text2)">U.S. Energy Information Administration, Weekly Petroleum Status Report</a>. Updated every Thursday. Brent crude and chokepoint signals come from CSI Global.</p>
 </div>
 <style>
@@ -553,46 +558,46 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 
 <script>
 const REFINERIES = [
-  { name:"Ras Tanura", country:"Saudi Arabia", lat:26.7, lon:50.15, cap:550, status:"damaged", note:"Shut after Mar 2 drone strike, restarted; Houthi strike late Nov 2026 suspended terminal loadings" },
-  { name:"Ruwais Refinery", country:"UAE", lat:24.1, lon:52.7, cap:922, status:"operating", note:"ADNOC; shut Mar 10 after drone strike; back to full capacity by Aug 2026" },
-  { name:"Al-Zour", country:"Kuwait", lat:28.55, lon:48.35, cap:615, status:"operating", note:"Kuwait's largest; ran ~50% in March, partial outage Jul 18 (power cut); ramping up" },
-  { name:"Mina Al-Ahmadi", country:"Kuwait", lat:29.07, lon:48.14, cap:346, status:"damaged", note:"Struck Mar 2, Mar 19–20 and Apr 3, 2026; current run rate unconfirmed" },
-  { name:"Mina Abdullah", country:"Kuwait", lat:28.93, lon:48.18, cap:454, status:"damaged", note:"Struck Mar 19; fully offline end of March, restart targeted Jun 30, 2026; current status unconfirmed" },
-  { name:"Abadan", country:"Iran", lat:30.35, lon:48.3, cap:400, status:"damaged", note:"Iran's largest refinery; struck repeatedly in 2026, incl. July; run rate unverified (Iranian sources only)" },
-  { name:"Dangote Refinery", country:"Nigeria", lat:6.43, lon:3.4, cap:700, status:"operating", note:"Raised to 700 kb/d in June 2026; ran above capacity in November; expanding to 1.4 mb/d by 2028" },
-  { name:"Port Harcourt", country:"Nigeria", lat:4.77, lon:7.0, cap:210, status:"closed", note:"NNPC; shut since May 2025; restart MoU with Chinese firms May 2026, still not producing" },
+  { name:"Ras Tanura", country:"Saudi Arabia", lat:26.7, lon:50.15, cap:550, status:"damaged", note:"Shut after Mar 2 drone strike, restarted; Houthi strike late Nov 2026 suspended terminal loadings", src:"CNN via CP24", url:"https://www.cp24.com/news/world/2026/11/26/huge-plume-of-black-smoke-seen-from-space-after-houthis-claim-strike-on-saudis-biggest-oil-refinery/", asof:"Nov 26, 2026", tier:"reporting" },
+  { name:"Ruwais Refinery", country:"UAE", lat:24.1, lon:52.7, cap:922, status:"operating", note:"ADNOC; shut Mar 10 after drone strike; back to full capacity by Aug 2026", src:"Quantum Commodity Intelligence", url:"https://www.qcintel.com/article/adnoc-s-ruwais-refinery-returns-to-full-capacity-after-march-drone-strike-71968.html", asof:"Aug 2026", tier:"reporting" },
+  { name:"Al-Zour", country:"Kuwait", lat:28.55, lon:48.35, cap:615, status:"operating", note:"Kuwait's largest; ran ~50% in March, partial outage Jul 18 (power cut); ramping up", src:"Reuters via Zawya (IIR data)", url:"https://www.zawya.com/en/business/oil-gas/kuwaits-al-zour-refinery-expected-to-restart-two-crude-units-by-august-10-iir-says-412396", asof:"Aug 2026", tier:"reporting" },
+  { name:"Mina Al-Ahmadi", country:"Kuwait", lat:29.07, lon:48.14, cap:346, status:"damaged", note:"Struck Mar 2, Mar 19–20 and Apr 3, 2026; current run rate unconfirmed", src:"Argus Media; capacity from KNPC", url:"https://www.argusmedia.com/en/news-and-insights/latest-market-news/2830424-war-halves-kuwaiti-oil-products-output-export-in-march", asof:"Apr 2026", tier:"reporting" },
+  { name:"Mina Abdullah", country:"Kuwait", lat:28.93, lon:48.18, cap:454, status:"damaged", note:"Struck Mar 19; fully offline end of March, restart targeted Jun 30, 2026; current status unconfirmed", src:"Argus Media; capacity from KNPC", url:"https://www.argusmedia.com/en/news-and-insights/latest-market-news/2830424-war-halves-kuwaiti-oil-products-output-export-in-march", asof:"Apr 2026", tier:"reporting" },
+  { name:"Abadan", country:"Iran", lat:30.35, lon:48.3, cap:400, status:"damaged", note:"Iran's largest refinery; struck repeatedly in 2026, incl. July; run rate unverified (Iranian sources only)", src:"Tasnim via Middle East Eye", url:"https://live.libnanews.com/event/ev-1783940262830-b729", asof:"Jul 13, 2026", tier:"party" },
+  { name:"Dangote Refinery", country:"Nigeria", lat:6.43, lon:3.4, cap:700, status:"operating", note:"Raised to 700 kb/d in June 2026; running flat out in December; expanding to 1.4 mb/d by 2028", src:"ThisDay", url:"https://www.thisdaylive.com/2026/12/09/dangote-refinery-hits-record-410000bpd-fuel-exports-to-african-markets/", asof:"Dec 9, 2026", tier:"reporting" },
+  { name:"Port Harcourt", country:"Nigeria", lat:4.77, lon:7.0, cap:210, status:"closed", note:"NNPC; shut since May 2025; restart MoU with Chinese firms May 2026, still not producing", src:"Sahara Reporters (minister's statement)", url:"https://saharareporters.com/2026/09/23/nigerian-government-admits-three-refineries-not-working-despite-15billion-spent", asof:"Sep 22, 2026", tier:"reporting" },
 
-  { name:"ExxonMobil Baytown", country:"USA", lat:29.73, lon:-94.98, cap:560, status:"operating", note:"Gulf Coast PADD 3; one of the largest US refineries" },
-  { name:"Marathon Galveston Bay", country:"USA", lat:29.37, lon:-94.9, cap:586, status:"operating", note:"Texas City, TX; largest US refinery by stream-day capacity" },
-  { name:"Motiva Port Arthur", country:"USA", lat:29.9, lon:-93.9, cap:656, status:"operating", note:"Largest US refinery by calendar-day capacity (EIA, Jan 1, 2026); Saudi Aramco owned" },
-  { name:"Valero Port Arthur", country:"USA", lat:29.88, lon:-93.92, cap:310, status:"operating", note:"Gulf Coast; running near capacity" },
-  { name:"Phillips 66 Bayway", country:"USA", lat:40.63, lon:-74.23, cap:255, status:"operating", note:"Linden NJ; East Coast (PADD 1) hub" },
-  { name:"Philadelphia Energy Solutions", country:"USA", lat:39.9, lon:-75.18, cap:335, status:"closed", note:"CLOSED 2019 — fire; major East Coast capacity loss" },
-  { name:"LyondellBasell Houston", country:"USA", lat:29.8, lon:-95.3, cap:264, status:"closed", note:"CLOSED March 2025" },
-  { name:"Phillips 66 LA", country:"USA", lat:33.78, lon:-118.26, cap:139, status:"closed", note:"CLOSED October 2025" },
-  { name:"Valero Benicia", country:"USA", lat:38.07, lon:-122.15, cap:145, status:"closed", note:"Fuel production ceased Apr 30, 2026; units idled Feb–Apr" },
-  { name:"Phillips 66 Rodeo", country:"USA", lat:37.99, lon:-122.4, cap:120, status:"converted", note:"CONVERTED to renewable diesel 2024; ~50 kb/d renewable, no crude" },
-  { name:"Marathon Martinez", country:"USA", lat:38.02, lon:-122.13, cap:161, status:"converted", note:"CONVERTED to 48 kb/d renewable diesel 2023" },
-  { name:"Chevron El Segundo", country:"USA", lat:33.91, lon:-118.41, cap:269, status:"operating", note:"Southern CA; running under pressure after nearby closures" },
-  { name:"Valero Memphis", country:"USA", lat:35.17, lon:-90.05, cap:195, status:"operating", note:"Mid-continent; PADD 2" },
-  { name:"BP Whiting", country:"USA", lat:41.68, lon:-87.49, cap:430, status:"operating", note:"Indiana; largest Midwest refinery; heavy Canadian crude focus" },
-  { name:"WRB Borger", country:"USA", lat:35.65, lon:-101.4, cap:146, status:"operating", note:"Texas Panhandle; ConocoPhillips JV" },
-  { name:"Suncor Edmonton", country:"Canada", lat:53.55, lon:-113.5, cap:460, status:"operating", note:"Alberta; integrated oil sands upgrader + refinery" },
-  { name:"Imperial Oil Sarnia", country:"Canada", lat:42.97, lon:-82.4, cap:121, status:"operating", note:"Ontario; supplies Ontario/Quebec markets" },
-  { name:"Irving Saint John", country:"Canada", lat:45.27, lon:-66.07, cap:320, status:"operating", note:"New Brunswick; largest East Coast Canadian refinery; Atlantic import hub" },
-  { name:"Valero Quebec City", country:"Canada", lat:46.82, lon:-71.25, cap:235, status:"operating", note:"Jean-Gaulin; supplies Quebec market" },
+  { name:"ExxonMobil Baytown", country:"USA", lat:29.73, lon:-94.98, cap:565, status:"operating", note:"Gulf Coast PADD 3; one of the largest US refineries", src:"EIA Refinery Capacity Report", url:"https://www.eia.gov/petroleum/refinerycapacity/refcap26.pdf", asof:"Jan 1, 2026", tier:"primary" },
+  { name:"Marathon Galveston Bay", country:"USA", lat:29.37, lon:-94.9, cap:631, status:"operating", note:"Texas City, TX; largest US refinery by stream-day capacity", src:"EIA Refinery Capacity Report", url:"https://www.eia.gov/petroleum/refinerycapacity/refcap26.pdf", asof:"Jan 1, 2026", tier:"primary" },
+  { name:"Motiva Port Arthur", country:"USA", lat:29.9, lon:-93.9, cap:656, status:"operating", note:"Largest US refinery by calendar-day capacity (EIA, Jan 1, 2026); Saudi Aramco owned", src:"EIA Refinery Capacity Report", url:"https://www.eia.gov/petroleum/refinerycapacity/refcap26.pdf", asof:"Jan 1, 2026", tier:"primary" },
+  { name:"Valero Port Arthur", country:"USA", lat:29.88, lon:-93.92, cap:385, status:"operating", note:"Gulf Coast; listed by EIA under Premcor Refining Group", src:"EIA Refinery Capacity Report", url:"https://www.eia.gov/petroleum/refinerycapacity/refcap26.pdf", asof:"Jan 1, 2026", tier:"primary" },
+  { name:"Phillips 66 Bayway", country:"USA", lat:40.63, lon:-74.23, cap:275, status:"operating", note:"Linden NJ; East Coast (PADD 1) hub", src:"EIA Refinery Capacity Report", url:"https://www.eia.gov/petroleum/refinerycapacity/refcap26.pdf", asof:"Jan 1, 2026", tier:"primary" },
+  { name:"Philadelphia Energy Solutions", country:"USA", lat:39.9, lon:-75.18, cap:335, status:"closed", note:"CLOSED 2019 — fire; major East Coast capacity loss", src:"EIA Today in Energy", url:"https://www.eia.gov/TodayinEnergy/detail.php?id=48636", asof:"2021", tier:"primary" },
+  { name:"LyondellBasell Houston", country:"USA", lat:29.8, lon:-95.3, cap:264, status:"closed", note:"CLOSED March 2025", src:"EIA Today in Energy", url:"https://www.eia.gov/todayinenergy/detail.php?id=67807", asof:"Jun 29, 2026", tier:"primary" },
+  { name:"Phillips 66 LA", country:"USA", lat:33.78, lon:-118.26, cap:139, status:"closed", note:"CLOSED October 2025", src:"EIA Today in Energy", url:"https://www.eia.gov/todayinenergy/detail.php?id=67807", asof:"Jun 29, 2026", tier:"primary" },
+  { name:"Valero Benicia", country:"USA", lat:38.07, lon:-122.15, cap:145, status:"closed", note:"Fuel production ceased Apr 30, 2026; units idled Feb–Apr", src:"Argus Media", url:"https://www.argusmedia.com/zh/news-and-insights/latest-market-news/2821046-valero-ends-fuel-production-at-benicia-refinery", asof:"Apr 30, 2026", tier:"reporting" },
+  { name:"Phillips 66 Rodeo", country:"USA", lat:37.99, lon:-122.4, cap:120, status:"converted", note:"CONVERTED to renewable diesel 2024; ~50 kb/d renewable, no crude", src:"Phillips 66 press release", url:"https://www.businesswire.com/news/home/20240625133269/en/Phillips-66-Achieves-Full-Production-Rates-of-Renewable-Fuel", asof:"Jun 26, 2024", tier:"primary" },
+  { name:"Marathon Martinez", country:"USA", lat:38.02, lon:-122.13, cap:161, status:"converted", note:"CONVERTED to 48 kb/d renewable diesel 2023", src:"Not yet sourced", url:"", asof:"May 2026", tier:"unverified" },
+  { name:"Chevron El Segundo", country:"USA", lat:33.91, lon:-118.41, cap:285, status:"operating", note:"Southern CA; running under pressure after nearby closures", src:"EIA Refinery Capacity Report", url:"https://www.eia.gov/petroleum/refinerycapacity/refcap26.pdf", asof:"Jan 1, 2026", tier:"primary" },
+  { name:"Valero Memphis", country:"USA", lat:35.17, lon:-90.05, cap:180, status:"operating", note:"Mid-continent; PADD 2", src:"EIA Refinery Capacity Report", url:"https://www.eia.gov/petroleum/refinerycapacity/refcap26.pdf", asof:"Jan 1, 2026", tier:"primary" },
+  { name:"BP Whiting", country:"USA", lat:41.68, lon:-87.49, cap:435, status:"operating", note:"Indiana; largest Midwest refinery; heavy Canadian crude focus", src:"EIA Refinery Capacity Report", url:"https://www.eia.gov/petroleum/refinerycapacity/refcap26.pdf", asof:"Jan 1, 2026", tier:"primary" },
+  { name:"WRB Borger", country:"USA", lat:35.65, lon:-101.4, cap:149, status:"operating", note:"Texas Panhandle; WRB Refining (Phillips 66 and Cenovus)", src:"EIA Refinery Capacity Report", url:"https://www.eia.gov/petroleum/refinerycapacity/refcap26.pdf", asof:"Jan 1, 2026", tier:"primary" },
+  { name:"Suncor Edmonton", country:"Canada", lat:53.55, lon:-113.5, cap:146, status:"operating", note:"Alberta; runs entirely on oil sands feedstock", src:"Canada Energy Regulator", url:"https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/canadas-pipeline-system/2026/refined-petroleum-products/images/figure-01-canadian-refineries-map-canada.pdf", asof:"Aug 2026", tier:"primary" },
+  { name:"Imperial Oil Sarnia", country:"Canada", lat:42.97, lon:-82.4, cap:110, status:"operating", note:"Ontario; supplies Ontario/Quebec markets", src:"Canada Energy Regulator", url:"https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/canadas-pipeline-system/2026/refined-petroleum-products/images/figure-01-canadian-refineries-map-canada.pdf", asof:"Aug 2026", tier:"primary" },
+  { name:"Irving Saint John", country:"Canada", lat:45.27, lon:-66.07, cap:320, status:"operating", note:"New Brunswick; Canada's largest refinery; Atlantic import hub", src:"Canada Energy Regulator", url:"https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/canadas-pipeline-system/2026/refined-petroleum-products/images/figure-01-canadian-refineries-map-canada.pdf", asof:"Aug 2026", tier:"primary" },
+  { name:"Valero Quebec City", country:"Canada", lat:46.82, lon:-71.25, cap:235, status:"operating", note:"Jean-Gaulin, Lévis; industry association lists 265 kb/d", src:"Canada Energy Regulator", url:"https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/canadas-pipeline-system/2026/refined-petroleum-products/images/figure-01-canadian-refineries-map-canada.pdf", asof:"Aug 2026", tier:"primary" },
 
-  { name:"Pernis (Shell)", country:"Netherlands", lat:51.88, lon:4.35, cap:400, status:"operating", note:"Europe's largest refinery; Rotterdam hub" },
-  { name:"Grangemouth (Petroineos)", country:"UK", lat:56.0, lon:-3.7, cap:150, status:"closed", note:"Crude processing ended Apr 29, 2025; now a fuel import terminal" },
-  { name:"Gelsenkirchen (Klesch)", country:"Germany", lat:51.52, lon:7.1, cap:265, status:"operating", note:"Sold by BP to Klesch Group; deal closed Aug 2026" },
-  { name:"Livorno (Eni)", country:"Italy", lat:43.54, lon:10.3, cap:84, status:"closed", note:"Crude imports stopped Jan 2024; being converted to a biorefinery" },
-  { name:"Rheinland-Godorf (Shell)", country:"Germany", lat:50.87, lon:6.98, cap:187, status:"operating", note:"Godorf still runs crude; Wesseling's 147 kb/d crude unit shut Mar 2025" },
+  { name:"Pernis (Shell)", country:"Netherlands", lat:51.88, lon:4.35, cap:404, status:"operating", note:"Europe's largest refinery; Rotterdam hub", src:"Shell, via Cyprus Shipping News", url:"https://cyprusshippingnews.com/2026/12/10/how-europes-largest-refinery-is-helping-keep-people-and-goods-moving/", asof:"Dec 10, 2026", tier:"reporting" },
+  { name:"Grangemouth (Petroineos)", country:"UK", lat:56.0, lon:-3.7, cap:150, status:"closed", note:"Crude processing ended Apr 29, 2025; now a fuel import terminal", src:"S&P Global", url:"https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/042925-uks-grangemouth-refinery-ends-crude-oil-processing", asof:"Apr 29, 2025", tier:"reporting" },
+  { name:"Gelsenkirchen (Klesch)", country:"Germany", lat:51.52, lon:7.1, cap:265, status:"operating", note:"Sold by BP to Klesch Group; deal closed Aug 2026", src:"bp press release", url:"https://www.bp.com/de_de/germany/home/presse/pressemeldungen/pm-2026-08-03-bp-schliesst-verkauf-der-raffinerie-gelsenkirchen-an-die-klesch-gruppe-ab.html", asof:"Aug 3, 2026", tier:"primary" },
+  { name:"Livorno (Eni)", country:"Italy", lat:43.54, lon:10.3, cap:84, status:"closed", note:"Crude imports stopped Jan 2024; being converted to a biorefinery", src:"Eni", url:"https://www.eni.com/en-IT/actions/global-activities/Italy/livorno.html", asof:"2026", tier:"primary" },
+  { name:"Rheinland-Godorf (Shell)", country:"Germany", lat:50.87, lon:6.98, cap:187, status:"operating", note:"Godorf still runs crude; Wesseling's 147 kb/d crude unit shut Mar 2025", src:"Shell press release", url:"https://www.shell.com/media/news-and-media-releases/2024/shell-invests-to-repurpose-german-energy-and-chemicals-park-rheinland.html", asof:"2025", tier:"primary" },
 
-  { name:"Reliance Jamnagar", country:"India", lat:22.47, lon:70.05, cap:1400, status:"operating", note:"World's largest refining complex; stopped Russian crude at its export refinery from late 2025" },
-  { name:"Zhoushan (Zhejiang Rongsheng)", country:"China", lat:29.95, lon:121.95, cap:800, status:"operating", note:"One of China's newest mega-refineries" },
-  { name:"Hengli Dalian", country:"China", lat:38.9, lon:121.65, cap:400, status:"operating", note:"Integrated refinery-petchem; 2019 startup" },
-  { name:"Komsomolsk (Rosneft)", country:"Russia", lat:50.55, lon:137.0, cap:160, status:"operating", note:"Main fuel supplier to Russia's Far East; fire Aug 11, 2026" },
-  { name:"Ryazan (Rosneft)", country:"Russia", lat:54.6, lon:39.7, cap:342, status:"damaged", note:"Rosneft's largest; halted after Nov 15 strike, two crude units hit again Dec 17, 2026" },
+  { name:"Reliance Jamnagar", country:"India", lat:22.47, lon:70.05, cap:1400, status:"operating", note:"World's largest refining complex; stopped Russian crude at its export refinery from late 2025", src:"S&P Global", url:"https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/090826-appec-interview-reliance-banks-on-jamnagar-refinerys-flexibility-to-weather-crude-shocks", asof:"Sep 2026", tier:"reporting" },
+  { name:"Zhoushan (Zhejiang Rongsheng)", country:"China", lat:29.95, lon:121.95, cap:800, status:"operating", note:"Zhejiang Petroleum & Chemical (ZPC); one of China's largest private refineries", src:"Reuters via Tank Terminals", url:"https://tankterminals.com/news/chinas-mega-private-refineries-to-keep-output-high-to-april-as-margins-improve/", asof:"Company figure", tier:"reporting" },
+  { name:"Hengli Dalian", country:"China", lat:38.9, lon:121.65, cap:400, status:"operating", note:"Integrated refinery-petchem; 2019 startup", src:"Reuters via Tank Terminals", url:"https://tankterminals.com/news/chinas-mega-private-refineries-to-keep-output-high-to-april-as-margins-improve/", asof:"Company figure", tier:"reporting" },
+  { name:"Komsomolsk (Rosneft)", country:"Russia", lat:50.55, lon:137.0, cap:160, status:"operating", note:"Main fuel supplier to Russia's Far East; fire Aug 11, 2026", src:"TASS via Meduza", url:"https://meduza.io/en/news/2026/08/11/rosneft-oil-refinery-catches-fire-in-russia-s-far-east", asof:"Aug 11, 2026", tier:"reporting" },
+  { name:"Ryazan (Rosneft)", country:"Russia", lat:54.6, lon:39.7, cap:342, status:"damaged", note:"Rosneft's largest; Ukraine says two crude units (AVT-1, AVT-4) hit Dec 17, 2026; damage not independently confirmed", src:"Ukraine General Staff via UA News", url:"https://ua.news/en/war-vs-rf/sili-oboroni-ukrayini-urazili-riazanskii-naftopererobnii-zavod", asof:"Dec 17, 2026", tier:"party" },
 ];
 
 const PROCESS_STEPS = [
@@ -622,6 +627,7 @@ document.getElementById('last-updated').textContent = 'Refinery list reviewed De
 
 // ── CLOSURE LIST ─────────────────────────────────────────────────────────────
 
+const TIER = { primary:['Primary source','var(--green)'], reporting:['Established reporting','var(--blue)'], party:['Party to the conflict; unconfirmed','var(--amber)'], unverified:['Not yet sourced','var(--red)'] };
 const closures = REFINERIES.filter(r => ['closed','converted','damaged','at-risk'].includes(r.status));
 const closureEl = document.getElementById('closure-list');
 closures.forEach(r => {
@@ -631,7 +637,7 @@ closures.forEach(r => {
   row.innerHTML = `
     <div>
       <div class="ref-name">${r.name}</div>
-      <div class="ref-loc">${r.country} · ${r.cap.toLocaleString()} kb/d</div>
+      <div class="ref-loc">${r.country} · ${r.cap.toLocaleString()} kb/d · <a href="${r.url||'#sources'}" style="color:var(--text3)">${r.src} (${r.asof})</a></div>
     </div>
     <span style="font-size:10px; font-family:var(--mono); color:${statusColors[r.status]}">${r.status.toUpperCase()}</span>
   `;
@@ -771,6 +777,7 @@ function renderDots() {
         <div class="tooltip-name">${r.name}</div>
         <div class="tooltip-detail">${r.country} · ${r.cap.toLocaleString()} kb/d</div>
         <div class="tooltip-detail" style="margin-top:4px">${r.note}</div>
+        <div class="tooltip-detail" style="margin-top:6px;font-size:10px;font-family:var(--mono);color:${TIER[r.tier][1]}">${TIER[r.tier][0]} · ${r.src} · as of ${r.asof}</div>
         <div><span class="tooltip-status ${r.status}">${statusLabel}</span></div>
       `;
       tt.style.left = (event.offsetX + 12) + 'px';
@@ -836,6 +843,20 @@ async function loadCSIData() {
 }
 
 loadEIA();   // first, so a map error can never block it
+renderSources();
+
+function renderSources() {
+  const t = document.getElementById('src-table'); if (!t) return;
+  const th = 'text-align:left; padding:8px 10px; border-bottom:1px solid var(--border2); color:var(--text3); font-family:var(--mono); font-size:10px; font-weight:500';
+  const td = 'padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top';
+  t.innerHTML = `<tr><th style="${th}">Refinery</th><th style="${th}">Status · capacity</th><th style="${th}">Source</th><th style="${th}">As of</th><th style="${th}">Rating</th></tr>` +
+    REFINERIES.slice().sort((a,b) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name)).map(r => `<tr>
+      <td style="${td}">${r.name}<div style="color:var(--text3)">${r.country}</div></td>
+      <td style="${td}; color:var(--text2)">${r.status} · ${r.cap.toLocaleString()} kb/d</td>
+      <td style="${td}">${r.url ? `<a href="${r.url}" style="color:var(--blue)">${r.src}</a>` : `<span style="color:var(--red)">${r.src}</span>`}</td>
+      <td style="${td}; color:var(--text2); white-space:nowrap">${r.asof}</td>
+      <td style="${td}; color:${TIER[r.tier][1]}; white-space:nowrap">${TIER[r.tier][0]}</td></tr>`).join('');
+}
 initMap();
 loadCSIData();
 
